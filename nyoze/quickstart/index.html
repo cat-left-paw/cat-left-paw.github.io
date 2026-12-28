@@ -33,7 +33,7 @@
 <h1 id="quickstart-title">Nyoze Quick Start — 書き始めから、作品の仕上げまで</h1>
 <p>Nyozeは、小説や文章を縦書きの見た目のままで書き、章や資料を整理しながら作品を仕上げられるMarkdownエディタです。本文は普通のテキストエディタのように入力し、ルビや見出し、文字装飾などはツールバーや右クリックメニューから付けられます。</p>
 <p>このガイドでは、原稿の置き場所を決めるところから、作品を作り、章を書き、Bookとしてまとめ、読み返し、書き出すところまでを順に紹介します。</p>
-<p>このガイドで使用する画像は、macOS版 Nyoze 0.4.0-beta.2 の日本語表示を基準にしています。0.5.0-beta.1 でも、操作の流れは同じです。</p>
+<p>このガイドで使用する画像は、macOS版 Nyoze 0.4.0-beta.2 の日本語表示を基準にしています（書き出しのプレビューの画像は 0.6.0-beta.1 です）。0.6.0-beta.1 でも、操作の流れは同じです。</p>
 <nav class="quickstart-toc" aria-labelledby="quickstart-toc-title">
 <h2 id="quickstart-toc-title">目次</h2>
 <ol>
@@ -188,19 +188,20 @@
 <p><strong>Book全体の表示には保存済みの原稿が使われるため、修正後は保存してから開き直してください。</strong></p>
 <h2 id="export">9. 仕上げた作品を書き出す</h2>
 <p>Nyozeの外で作品を読むためのファイルが必要になったら、用途に合わせて書き出します。</p>
-<h3 id="web-book">Web Bookとして書き出す</h3>
-<p>Web Bookは、Nyozeのない環境でも作品を読みやすい形で閲覧できるHTMLファイルです。Web上で公開したり、ブラウザで読んだりする用途に使えます。</p>
-<p>変更した原稿を保存し、対象のBookに登録した本文を中央に開きます。「ファイル」→「書き出し」→<strong>「Book 全体の Web Bookを作成…」</strong>を選びます。</p>
-<p>「出力形式」を「単一 HTML」にし、必要に応じて目次、作品情報、章の境界の改ページなどを設定します。</p>
-<p class="quickstart-media"><a href="images/quickstart/web-book-options.png" target="_blank" rel="noopener noreferrer" class="quickstart-image-link"><img src="images/quickstart/preview/web-book-options.webp" alt="Web Bookの書き出し画面で、単一HTMLや目次、作品情報などを設定している状態" class="quickstart-screenshot" width="3392" height="2146" loading="lazy" decoding="async" /></a></p>
-<p class="quickstart-caption"><em>作品に合わせて表示内容を選び、閲覧用のファイルを書き出します。</em></p>
-<p>「書き出す」を押し、元の原稿とは別の場所へ、作品名など分かりやすい名前で保存します。</p>
-<p>書き出したHTMLはブラウザで開いて確認できます。ChromeまたはEdgeでは、ブラウザの印刷機能から印刷やPDFへの保存もできます。ただし、文字数や行数を厳密に指定する本格的な組版用PDF出力ではありません。</p>
-<p>執筆や修正は元のMarkdown原稿で続け、必要になったらWeb Bookを書き出し直します。</p>
-<h3 id="epub">EPUBを作る場合</h3>
-<p>現在のNyozeには、EPUBを直接生成する機能はありません。</p>
-<p>LeMEやでんでんコンバータでEPUBを作る場合は、それぞれの外部ツール向けに書き出したMarkdownファイルを使います。Nyoze独自のルビ、縦中横、ブロック装飾などは、可能な範囲で出力先の表現へ変換されます。</p>
-<p>書き出したファイルを、LeMEまたはでんでんコンバータ側で読み込み、EPUBを作成してください。</p>
+<h3 id="export-preview">PDF・EPUB・Web Bookに書き出す</h3>
+<p>変更した原稿を保存し、対象のBookに登録した本文を中央に開きます。「ファイル」→「書き出し」→<strong>「Book を PDF・EPUB・Web Book に書き出す…」</strong>を選ぶと、「書き出しのプレビュー」の窓が開きます。</p>
+<p>上のタブで、PDF・EPUB・Web Bookを選びます。中央のページで見た目を確かめながら、右の欄で設定を変えます。</p>
+<p class="quickstart-media"><a href="images/quickstart/export-preview.png" target="_blank" rel="noopener noreferrer" class="quickstart-image-link"><img src="images/quickstart/preview/export-preview.webp" alt="書き出しのプレビューで、PDFの見開きのページを見ながら柱の設定を選んでいる状態" class="quickstart-screenshot" width="3000" height="1880" loading="lazy" decoding="async" /></a></p>
+<p class="quickstart-caption"><em>左の目次でページを移り、右の欄で設定を変えます。画像は、PDFの柱の設定を開いた例です。</em></p>
+<ul>
+<li><strong>PDF</strong>: 印刷したり、紙の本に近い形で読み返したりするときに使います。判型、字数と行数、柱、ノンブル、目次などを設定できます。推敲用・公募用・400字詰めのプリセットもあります。</li>
+<li><strong>EPUB</strong>: 電子書籍のアプリで読むときに使います。表紙の画像を付けられます。文字の大きさや行間は、読むアプリの側で決まります。</li>
+<li><strong>Web Book</strong>: Nyozeのない環境でも、ブラウザで読めるHTMLです。Web上で公開するときにも使えます。</li>
+</ul>
+<p>「出力」を押し、元の原稿とは別の場所へ、作品名など分かりやすい名前で保存します。</p>
+<p>執筆や修正は元のMarkdown原稿で続け、必要になったら書き出し直します。</p>
+<h3 id="export-text">テキストとして書き出す</h3>
+<p>青空文庫風テキストや、LeME・でんでんコンバーター向けのMarkdownが必要なときは、「ファイル」→「書き出し」→<strong>「Book をテキストとして書き出す」</strong>から選びます。</p>
 <h2 id="existing-manuscripts">10. すでに書いた原稿をBookにまとめる</h2>
 <p>すでに章ごとに分かれたMarkdown原稿がある場合も、作品用フォルダを設定し、本文ファイルを同じBookへ登録して扱えます。本文を一つの大きなファイルに結合する必要はありません。</p>
 <p>たとえば、夏目漱石『夢十夜』を第一夜から第十夜まで10個のMarkdownファイルに分けた場合、それぞれを同じBookへ登録することで、一冊の作品として扱えます。</p>

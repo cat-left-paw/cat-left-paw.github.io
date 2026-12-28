@@ -27,7 +27,7 @@
   --wb-frame-width: 0px;
   --wb-frame-height: 0px;
   --wb-page-pitch: 0px;
-  --wb-column-width: 0px;
+  --wb-column-width: auto;
   --wb-column-gap: 0px;
   --wb-inline-padding: 0px;
   --wb-page-inset-top: 32px;
@@ -36,7 +36,6 @@
   --wb-effective-page-inset-top: 48px;
   --wb-effective-page-inset-bottom: 32px;
   --wb-effective-page-inset-inline: 16px;
-  --wb-page-offset: 0px;
 }
 
 /* Classic = WB-R3B までの固定 Author / Original palette。 */
@@ -500,8 +499,7 @@ body.nyoze-web-book-chrome-hidden .nyoze-web-book-chrome {
   line-break: strict;
   word-break: normal;
   overflow-wrap: break-word;
-  hanging-punctuation: first allow-end;
-  text-wrap: pretty;
+  hanging-punctuation: allow-end;
 }
 .nyoze-web-book-flow p { margin: 0; }
 /* Chromium inline 境界折り返し補正（HTML export / Editor / Page Viewer と同意図）。
@@ -536,6 +534,15 @@ body.nyoze-web-book-chrome-hidden .nyoze-web-book-chrome {
   border-block-end-width: 0;
   border-block-end-color: color-mix(in srgb, var(--wb-heading) 34%, var(--wb-bg) 66%);
 }
+/* EDITOR-HEADING-FONT-SCALE1: 見出しの文字サイズ（本文比）。段ごとの値はブラウザ既定
+   （h1 2em / h2 1.5em / h3 1.17em / h4 1em / h5 0.83em / h6 0.67em）のまま、写しの倍率
+   --wb-heading-font-scale（既定 1）を掛ける。倍率 1 のとき計算値は従来と同じ。 */
+.nyoze-web-book-flow h1:not(.nyoze-document-title):not(.nyoze-chapter-title):not(.nyoze-toc-title) { font-size: calc(2em * var(--wb-heading-font-scale, 1)); }
+.nyoze-web-book-flow h2:not(.nyoze-document-title):not(.nyoze-chapter-title):not(.nyoze-toc-title) { font-size: calc(1.5em * var(--wb-heading-font-scale, 1)); }
+.nyoze-web-book-flow h3:not(.nyoze-document-title):not(.nyoze-chapter-title):not(.nyoze-toc-title) { font-size: calc(1.17em * var(--wb-heading-font-scale, 1)); }
+.nyoze-web-book-flow h4:not(.nyoze-document-title):not(.nyoze-chapter-title):not(.nyoze-toc-title) { font-size: calc(1em * var(--wb-heading-font-scale, 1)); }
+.nyoze-web-book-flow h5:not(.nyoze-document-title):not(.nyoze-chapter-title):not(.nyoze-toc-title) { font-size: calc(0.83em * var(--wb-heading-font-scale, 1)); }
+.nyoze-web-book-flow h6:not(.nyoze-document-title):not(.nyoze-chapter-title):not(.nyoze-toc-title) { font-size: calc(0.67em * var(--wb-heading-font-scale, 1)); }
 body.nyoze-web-book-root[data-wb-writing-mode="horizontal-tb"] .nyoze-web-book-flow h1:not(.nyoze-document-title):not(.nyoze-chapter-title):not(.nyoze-toc-title),
 body.nyoze-web-book-root[data-wb-writing-mode="horizontal-tb"] .nyoze-web-book-flow h2:not(.nyoze-document-title):not(.nyoze-chapter-title):not(.nyoze-toc-title),
 body.nyoze-web-book-root[data-wb-writing-mode="horizontal-tb"] .nyoze-web-book-flow h3:not(.nyoze-document-title):not(.nyoze-chapter-title):not(.nyoze-toc-title),
@@ -637,10 +644,10 @@ body.nyoze-web-book-root[data-wb-heading-font="same-as-body"] .nyoze-web-book-fl
 }
 .nyoze-web-book-flow .nyoze-align-center { text-align: center; }
 .nyoze-web-book-flow .nyoze-align-end { text-align: end; }
-/* WB-R10: :::indent-N — エディタと同じ logical padding-inline-start、step 1.4em。
+/* WB-R10: :::indent-N — エディタと同じ行頭側の字下げ（logical padding-inline-start）。
    既存の inline --nyoze-indent-level を使う。縦書きでは上側、横書きでは左側。 */
 .nyoze-web-book-flow .nyoze-indent {
-  padding-inline-start: calc(1.4em * var(--nyoze-indent-level, 1));
+  padding-inline-start: calc(1em * var(--nyoze-indent-level, 1));
 }
 /* WB-R10: 組み込み :::style-*（letter / muted / heading）。theme token で Classic〜Paper
    + Author と print 中立 palette に追従。未知 style 用ルールは追加しない（本文相当）。
@@ -811,6 +818,18 @@ body[data-wb-writing-mode="vertical-rl"] .nyoze-web-book-auto-tcy {
   text-combine-upright: all;
   -webkit-text-combine: horizontal;
 }
+/* Page-turn values are local to the element that consumes them. */
+@property --wb-page-offset {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --wb-transition-duration {
+  syntax: "<time>";
+  inherits: false;
+  initial-value: 0s;
+}
+
 @media screen {
   html, body { height: 100%; }
   body.nyoze-web-book-root {
@@ -919,8 +938,13 @@ body[data-wb-writing-mode="vertical-rl"] .nyoze-web-book-auto-tcy {
   body.nyoze-web-book-root[data-wb-header-show-title="on"] .nyoze-web-book-reader-header__title,
   body.nyoze-web-book-root[data-wb-header-show-author="on"] .nyoze-web-book-reader-header__author { display: inline; }
   body.nyoze-web-book-root[data-wb-header-show-title="on"][data-wb-header-show-author="on"] .nyoze-web-book-reader-header[data-wb-has-title="true"][data-wb-has-author="true"] .nyoze-web-book-reader-header__separator { display: inline; margin: 0 0.45em; }
+  /* PAGE-VIEWER-PAGE-GAP1: 画面の読み手でも、段落の最初・最後の 1 行だけが段（ページ）をまたぐことを
+     許す（Page Viewer と同じ。既定の orphans / widows 2 は段末に 1 行以上の空きを作る）。
+     画面の段組みの規則だけに置き、印刷（@media print）は中立のまま変えない。 */
   .nyoze-web-book-flow {
     column-fill: auto;
+    orphans: 1;
+    widows: 1;
     column-gap: var(--wb-column-gap);
     column-width: var(--wb-column-width);
     width: var(--wb-frame-width);
@@ -928,12 +952,19 @@ body[data-wb-writing-mode="vertical-rl"] .nyoze-web-book-auto-tcy {
     max-width: var(--wb-frame-width);
     max-height: var(--wb-frame-height);
   }
+  /* PAGE-VIEWER-PAGE-GAP1: 見出し（文書タイトル・章タイトル・目次の見出しを含む）は変更前の値（2）のままにする。
+     複数行の見出しの最初・最後の 1 行だけがページをまたがない。`break-inside: avoid` は空きが増えるので使わない。 */
+  .nyoze-web-book-flow h1, .nyoze-web-book-flow h2, .nyoze-web-book-flow h3,
+  .nyoze-web-book-flow h4, .nyoze-web-book-flow h5, .nyoze-web-book-flow h6 {
+    orphans: 2;
+    widows: 2;
+  }
   body.nyoze-web-book-root[data-wb-writing-mode="vertical-rl"] .nyoze-web-book-flow {
     padding-top: var(--wb-effective-page-inset-top);
     padding-bottom: var(--wb-effective-page-inset-bottom);
     padding-left: var(--wb-effective-page-inset-inline);
     padding-right: var(--wb-effective-page-inset-inline);
-    transform: translateY(var(--wb-page-offset));
+    transform: translateY(var(--wb-page-offset, 0px));
     text-align: justify;
     text-align-last: auto;
     text-justify: inter-character;
@@ -943,7 +974,7 @@ body[data-wb-writing-mode="vertical-rl"] .nyoze-web-book-auto-tcy {
     padding-bottom: var(--wb-effective-page-inset-bottom);
     padding-left: var(--wb-effective-page-inset-inline);
     padding-right: var(--wb-effective-page-inset-inline);
-    transform: translateX(var(--wb-page-offset));
+    transform: translateX(var(--wb-page-offset, 0px));
   }
   /* WB-R11: screen の画像は logical axis へ読み替えず、既存 frame と実効 physical inset から
      導く本文矩形へ内接させる。intrinsic size を基準に auto のまま縮小だけを許可するため、
@@ -1215,7 +1246,7 @@ body.nyoze-web-book-root[data-wb-theme="author"][data-wb-author-palette="true"] 
 }
 </style>
 </head>
-<body class="nyoze-web-book-root nyoze-web-book--screen nyoze-writing-mode-vertical-rl" data-wb-theme="author" data-wb-author-palette="true" data-wb-author-page-color="#fdfcf8" data-wb-author-text-color="#2e342f" data-wb-author-heading-color="#2e342f" data-wb-font="mincho" data-wb-heading-font="same-as-body" data-wb-heading-font-initial="same-as-body" data-wb-writing-mode="vertical-rl" data-wb-page-inset-top="32" data-wb-page-inset-bottom="16" data-wb-page-inset-inline="16" data-wb-paper-frame="on" data-wb-header-enabled="on" data-wb-header-align="left" data-wb-header-show-title="on" data-wb-header-show-author="off" data-wb-footer-enabled="on" data-wb-footer-align="right" data-wb-transition="fade" data-wb-transition-speed="500" data-wb-page-index="0" data-wb-page-count="1" style="--wb-heading-margin-after: 0.6em; --wb-heading-align-h: start; --wb-heading-align-v: start; --wb-heading-divider-h1: 1; --wb-heading-divider-h2: 1; --wb-heading-divider-h3: 0; --wb-heading-divider-h4: 0; --wb-heading-divider-h5: 0; --wb-heading-divider-h6: 0">
+<body class="nyoze-web-book-root nyoze-web-book--screen nyoze-writing-mode-vertical-rl" data-wb-theme="author" data-wb-author-palette="true" data-wb-author-page-color="#fdfcf8" data-wb-author-text-color="#2e342f" data-wb-author-heading-color="#2e342f" data-wb-font="mincho" data-wb-heading-font="same-as-body" data-wb-heading-font-initial="same-as-body" data-wb-writing-mode="vertical-rl" data-wb-page-inset-top="32" data-wb-page-inset-bottom="16" data-wb-page-inset-inline="16" data-wb-paper-frame="on" data-wb-header-enabled="on" data-wb-header-align="left" data-wb-header-show-title="on" data-wb-header-show-author="off" data-wb-footer-enabled="on" data-wb-footer-align="right" data-wb-transition="fade" data-wb-transition-speed="500" data-wb-page-index="0" data-wb-page-count="1" style="--wb-heading-margin-after: 0.6em; --wb-heading-font-scale: 1; --wb-heading-align-h: start; --wb-heading-align-v: start; --wb-heading-divider-h1: 1; --wb-heading-divider-h2: 1; --wb-heading-divider-h3: 0; --wb-heading-divider-h4: 0; --wb-heading-divider-h5: 0; --wb-heading-divider-h6: 0">
 <header class="nyoze-web-book-chrome" data-wb-chrome=""><div class="nyoze-web-book-chrome__nav" role="group" aria-label="ページ移動"><button type="button" data-wb-prev aria-label="前のページ" title="前のページ">◀</button><span class="nyoze-web-book-chrome__status" data-wb-status aria-live="polite">0%</span><button type="button" data-wb-next aria-label="次のページ" title="次のページ">▶</button></div><span class="nyoze-web-book-chrome__divider" aria-hidden="true"></span><button type="button" data-wb-outline-toggle aria-haspopup="dialog" aria-expanded="false" aria-controls="nyoze-web-book-outline">目次</button><button type="button" data-wb-settings-toggle aria-haspopup="dialog" aria-expanded="false" aria-controls="nyoze-web-book-settings">設定</button></header>
 <div id="nyoze-web-book-settings" class="nyoze-web-book-settings" data-wb-chrome="" role="dialog" aria-label="表示設定" tabindex="-1" hidden><fieldset class="nyoze-web-book-settings__section"><legend>本文</legend><div class="nyoze-web-book-settings__row"><span class="nyoze-web-book-settings__label">文字サイズ</span><span class="nyoze-web-book-settings__group" role="group" aria-label="文字サイズ"><button type="button" data-wb-scale-decrease aria-label="文字を小さく">A−</button><span class="nyoze-web-book-settings__value" data-wb-scale-status aria-live="polite">100%</span><button type="button" data-wb-scale-increase aria-label="文字を大きく">A+</button></span></div><div class="nyoze-web-book-settings__row"><span class="nyoze-web-book-settings__label">書体</span><span class="nyoze-web-book-settings__segmented" role="group" aria-label="書体"><button type="button" data-wb-font="mincho" aria-pressed="true">明朝</button><button type="button" data-wb-font="gothic" aria-pressed="false">ゴシック</button></span></div><div class="nyoze-web-book-settings__row"><span class="nyoze-web-book-settings__label">見出し書体</span><span class="nyoze-web-book-settings__segmented" role="group" aria-label="見出し書体"><button type="button" data-wb-heading-font="same-as-body" aria-pressed="true">本文と同じ</button><button type="button" data-wb-heading-font="mincho" aria-pressed="false">明朝</button><button type="button" data-wb-heading-font="gothic" aria-pressed="false">ゴシック</button></span></div><div class="nyoze-web-book-settings__row"><span class="nyoze-web-book-settings__label">書字方向</span><span class="nyoze-web-book-settings__segmented" role="group" aria-label="書字方向"><button type="button" data-wb-writing-mode="vertical-rl" aria-pressed="true">縦書き</button><button type="button" data-wb-writing-mode="horizontal-tb" aria-pressed="false">横書き</button></span></div><div class="nyoze-web-book-settings__row"><label class="nyoze-web-book-settings__label" for="nyoze-web-book-theme-select">テーマ</label><select id="nyoze-web-book-theme-select" data-wb-theme-select aria-label="Reader theme"><option value="author" selected>Author / Original</option><option value="classic">Classic</option><option value="light">Light</option><option value="dark">Dark</option><option value="paper">Paper</option></select></div></fieldset><fieldset class="nyoze-web-book-settings__section"><legend>ページ</legend><span class="nyoze-web-book-settings__hint">上・下余白は最低16pxに選択値を加算します。</span><div class="nyoze-web-book-settings__row"><label class="nyoze-web-book-settings__label" for="nyoze-web-book-inset-top">上余白</label><select id="nyoze-web-book-inset-top" data-wb-page-inset-top aria-label="上余白"><option value="0">0px</option><option value="8">8px</option><option value="16">16px</option><option value="24">24px</option><option value="32" selected>32px</option><option value="40">40px</option><option value="48">48px</option><option value="56">56px</option><option value="64">64px</option><option value="72">72px</option><option value="80">80px</option></select></div><div class="nyoze-web-book-settings__row"><label class="nyoze-web-book-settings__label" for="nyoze-web-book-inset-bottom">下余白</label><select id="nyoze-web-book-inset-bottom" data-wb-page-inset-bottom aria-label="下余白"><option value="0">0px</option><option value="8">8px</option><option value="16" selected>16px</option><option value="24">24px</option><option value="32">32px</option><option value="40">40px</option><option value="48">48px</option><option value="56">56px</option><option value="64">64px</option><option value="72">72px</option><option value="80">80px</option></select></div><div class="nyoze-web-book-settings__row"><label class="nyoze-web-book-settings__label" for="nyoze-web-book-inset-inline">左右余白</label><select id="nyoze-web-book-inset-inline" data-wb-page-inset-inline aria-label="左右余白"><option value="0">0px</option><option value="8">8px</option><option value="16" selected>16px</option><option value="24">24px</option><option value="32">32px</option><option value="40">40px</option><option value="48">48px</option><option value="56">56px</option><option value="64">64px</option><option value="72">72px</option><option value="80">80px</option></select></div><div class="nyoze-web-book-settings__row"><span class="nyoze-web-book-settings__label">用紙枠</span><button type="button" data-wb-paper-frame aria-pressed="true">表示する</button></div><div class="nyoze-web-book-settings__row"><label class="nyoze-web-book-settings__label" for="nyoze-web-book-transition-select">ページ遷移</label><select id="nyoze-web-book-transition-select" data-wb-transition-select aria-label="ページ遷移"><option value="none">なし</option><option value="fade" selected>フェード</option><option value="slide">スライド</option><option value="zoom">ズーム</option></select></div><div class="nyoze-web-book-settings__row"><label class="nyoze-web-book-settings__label" for="nyoze-web-book-transition-speed">遷移速度</label><span class="nyoze-web-book-settings__group"><input type="range" id="nyoze-web-book-transition-speed" data-wb-transition-speed-range min="200" max="1000" step="50" value="500" aria-label="遷移速度"><span class="nyoze-web-book-settings__value" data-wb-transition-speed-status aria-live="polite">500ms</span></span></div></fieldset><fieldset class="nyoze-web-book-settings__section"><legend>ヘッダー</legend><div class="nyoze-web-book-settings__row"><span class="nyoze-web-book-settings__label">ヘッダー</span><button type="button" data-wb-header-enabled aria-pressed="true" aria-label="ヘッダーを表示">表示する</button></div><div class="nyoze-web-book-settings__row"><label class="nyoze-web-book-settings__label" for="nyoze-web-book-header-align">ヘッダー位置</label><select id="nyoze-web-book-header-align" data-wb-header-align aria-label="ヘッダー位置"><option value="left" selected>左</option><option value="center">中央</option><option value="right">右</option></select></div><div class="nyoze-web-book-settings__row"><span class="nyoze-web-book-settings__label">タイトル</span><button type="button" data-wb-header-show-title aria-pressed="true" aria-label="ヘッダーにタイトルを表示">表示する</button></div><div class="nyoze-web-book-settings__row"><span class="nyoze-web-book-settings__label">著者</span><button type="button" data-wb-header-show-author aria-pressed="false" aria-label="ヘッダーに著者を表示">表示する</button></div></fieldset><fieldset class="nyoze-web-book-settings__section"><legend>フッター</legend><div class="nyoze-web-book-settings__row"><span class="nyoze-web-book-settings__label">フッター</span><button type="button" data-wb-footer-enabled aria-pressed="true" aria-label="フッターを表示">表示する</button></div><div class="nyoze-web-book-settings__row"><label class="nyoze-web-book-settings__label" for="nyoze-web-book-footer-align">フッター位置</label><select id="nyoze-web-book-footer-align" data-wb-footer-align aria-label="フッター位置"><option value="left">左</option><option value="center">中央</option><option value="right" selected>右</option></select></div></fieldset><div class="nyoze-web-book-settings__footer"><button type="button" data-wb-reset>初期設定に戻す</button></div></div>
 <div class="nyoze-web-book-backdrop" data-wb-backdrop aria-hidden="true" hidden></div>
@@ -1473,7 +1504,7 @@ body.nyoze-web-book-root[data-wb-theme="author"][data-wb-author-palette="true"] 
   function applyTransform() {
     if (destroyed || isPrinting()) return;
     var offset = pageIndex * pitch;
-    root.style.setProperty('--wb-page-offset', String(-offset) + 'px');
+    flow.style.setProperty('--wb-page-offset', String(-offset) + 'px');
   }
 
   function applyScreenGeometry(layout) {
@@ -1529,7 +1560,7 @@ body.nyoze-web-book-root[data-wb-theme="author"][data-wb-author-palette="true"] 
       pitch = 0;
       gap = COLUMN_GAP;
       pageIndex = 0;
-      root.style.setProperty('--wb-page-offset', '0px');
+      flow.style.setProperty('--wb-page-offset', '0px');
       setAria();
       return;
     }
@@ -1541,7 +1572,7 @@ body.nyoze-web-book-root[data-wb-theme="author"][data-wb-author-palette="true"] 
     pitch = layout.pitch;
     gap = layout.gap;
     applyScreenGeometry(layout);
-    root.style.setProperty('--wb-page-offset', '0px');
+    flow.style.setProperty('--wb-page-offset', '0px');
     void flow.offsetHeight;
 
     var viewportScroll = isVertical ? viewport.scrollHeight : viewport.scrollWidth;
